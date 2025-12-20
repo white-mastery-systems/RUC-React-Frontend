@@ -1,0 +1,236 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --card: 220 10% 8%;
+    /* Slightly lighter dark blue for cards */
+    --card-foreground: 0 0% 100%;
+    /* White */
+
+    --popover: 220 10% 8%;
+    /* Slightly lighter dark blue for popovers */
+    --popover-foreground: 0 0% 100%;
+    /* White */
+
+    --primary:214 76% 37%; /* Night Blue - #1754A5 */
+    --primary-foreground: 0 0% 100%;
+
+    --background: #000000;
+    --foreground: 0 0% 100%;
+
+    --secondary: 225 75% 35%;
+    /* Darker blue #1e4399 */
+    --secondary-foreground: 0 0% 100%;
+    /* White */
+
+    --muted: 215 5% 48%;
+    /* Medium-dark grey #7e8082 */
+    --muted-foreground: 210 10% 90%;
+    /* Light grey #cfd0d0 */
+
+    --accent: 225 75% 35%;
+    /* Darker blue #1e4399 */
+    --accent-foreground: 0 0% 100%;
+    /* White */
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 220 10% 15%;
+    /* Darker border for contrast */
+    --input: 220 10% 15%;
+    /* Darker input border */
+    --ring: 216 75% 49%;
+    /* Medium blue #1754a5 */
+
+    --radius: 0.5rem;
+  }
+
+   .theme-pickleball {
+    --primary: 61 80% 50%;       /* #e1e31b - Smashing Yellow */
+    --primary-foreground: 56 33% 9%; /* Baseline Black */
+    --background: #1d1c0f;
+    --foreground: 0 0% 100%;
+  }
+
+.theme-esports {
+  --primary: 327 72% 48%;           /* #d3208e - Red Violet */
+  --primary-foreground: 229 65% 14%; /* #0b133b - Oxford Blue */
+  --background: #0b133b;             /* Oxford Blue as background */
+  --foreground: 0 0% 100%;           /* White text */
+}
+
+
+  /* No need for a separate .dark block if we default to dark */
+  /* If you want to support light mode toggle, you'd define light theme here */
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+html {
+  scroll-behavior: smooth;
+}
+  body {
+    @apply bg-[color:var(--background)] text-[color:var(--foreground)];
+  }
+}
+
+*::-webkit-scrollbar {
+    width: 4px;
+}
+
+*::-webkit-scrollbar-thumb {
+    background-color: #757575;
+}
+
+@keyframes scroll-left {
+  0% {
+    transform: translateX(0);
+  }
+
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-scroll-left {
+  animation: scroll-left 5000ms linear infinite;
+}
+
+.animate-scroll-left:hover {
+  animation-play-state: paused;
+}
+
+@keyframes scroll-text {
+  0% {
+    transform: translateX(100%);
+  }
+
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+.animate-scroll-text {
+  animation: scroll-text 20s linear infinite;
+}
+
+.animate-scroll-text:hover {
+  animation-play-state: paused;
+}
+
+.marquee-container {
+  overflow: hidden;
+  padding: 24px 0;
+  position: relative;
+}
+
+.marquee-content {
+  display: flex;
+  white-space: nowrap;
+  animation: scroll-left1 20s linear infinite;
+}
+
+.marquee-text {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(3rem, 8vw, 6rem);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-right: 4rem;
+  color: #828282;
+}
+
+.marquee-content::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 100%;
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes scroll-left1 {
+  0% {
+    transform: translateX(0);
+  }
+
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+.marquee-container:hover .marquee-content {
+  animation-play-state: paused;
+}
+
+@media (max-width: 768px) {
+  .marquee-container {
+    padding: 16px 0;
+  }
+
+  .marquee-text {
+    margin-right: 2rem;
+  }
+}
+
+
+.outline-text {
+  color: transparent;
+  -webkit-text-stroke: 1px white;
+  text-stroke: 1px white;
+}
+
+/* Success toast */
+.toast-success {
+  background: #10b981 !important; /* green */
+  color: white !important;
+  font-weight: bold !important;
+  font-size: 14px !important; 
+}
+
+/* Error toast */
+.toast-error {
+  background: #ef4444 !important; /* red */
+  color: white !important;
+  font-weight: bold !important;
+  font-size: 14px !important; 
+}
+
+/* Add this to your global CSS file or create a custom CSS module */
+.drag-scroll {
+  cursor: grab;
+  user-select: none;
+}
+
+.cursor-grabbing {
+  cursor: grabbing !important;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #a1a1a1;
+}
+
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #c1c1c1 #f1f1f1;
+}
