@@ -191,7 +191,7 @@ export default function EventsAndNews({ eventItems, newsItems }: EventsAndNewsPr
                       <div className="bg-gray-50 rounded-xl overflow-hidden border border-gray-200 transition-all duration-500 flex flex-col h-full">
                         <div className="relative h-56 sm:h-64 md:h-72 overflow-hidden">
                           <img
-                            src={event.image}
+                            src={`${process.env.NEXT_PUBLIC_IMAGE_BASE_URL}${event.image}`} 
                             alt={event.title}
                             className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                           />
@@ -247,7 +247,7 @@ export default function EventsAndNews({ eventItems, newsItems }: EventsAndNewsPr
                         <div className="mb-4 bg-gray-50 md:grid md:grid-cols-3 gap-4 p-4 rounded-xl border border-gray-200 hover:border-primary transition-all duration-300 group">
                           <div className="col-span-1">
                             <Image
-                              src={news.image}
+                              src={`${process.env.NEXT_PUBLIC_IMAGE_BASE_URL}${news.image}`} 
                               alt={news.title}
                               width={4}
                               height={100}

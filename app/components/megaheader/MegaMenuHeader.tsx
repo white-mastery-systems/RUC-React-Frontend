@@ -17,6 +17,25 @@ interface MegaMenuData {
   };
 }
 
+// Sport interface from API
+interface Sport {
+  _id: string;
+  name: string;
+  slug: string;
+  hasPage?: boolean;
+  isActive?: boolean;
+}
+
+// Sports that have pages (manually maintained list)
+// Update this list when you create new sport pages
+const SPORTS_WITH_PAGES = [
+  { name: "Pickleball", slug: "pickleball" },
+  { name: "Esports", slug: "esports" },
+  // Add more sports here as you create their pages:
+  // { name: "Football", slug: "football" },
+  // { name: "Tennis", slug: "tennis" },
+];
+
 const megaMenuData: MegaMenuData = {
   "Fest": {
     columns: [
@@ -29,40 +48,40 @@ const megaMenuData: MegaMenuData = {
       },
     ],
   },
-  Sports: {
-    columns: [
-      {
-        title: "Indoor Sports",
-        items: [
-          { name: "Pickleball", url: "/pickleball" },
-          { name: "Futsal", url: "#" },
-          { name: "Table Tennis", url: "#" },
-          { name: "Boxing", url: "#" },
-          { name: "Basketball", url: "#" },
-          { name: "Esports", url: "/esports" },
-        ],
-      },
-      {
-        title: "Outdoor Sports",
-        items: [
-          { name: "Football", url: "#" },
-          { name: "Padel", url: "#" },
-          { name: "Tennis", url: "#" },
-          { name: "Sailing", url: "#" },
-          { name: "Motor Racing", url: "#" },
-          { name: "Cycle Racing", url: "#" },
-          { name: "Triathlon", url: "#" },
-        ],
-      },
-      {
-        title: "Both (Indoor & Outdoor)",
-        items: [
-          { name: "Track Athletics", url: "#" },
-          { name: "Field Athletics", url: "#" },
-        ],
-      },
-    ],
-  },
+  // Sports: {
+  //   columns: [
+  //     {
+  //       title: "Indoor Sports",
+  //       items: [
+  //         { name: "Pickleball", url: "/pickleball" },
+  //         { name: "Futsal", url: "#" },
+  //         { name: "Table Tennis", url: "#" },
+  //         { name: "Boxing", url: "#" },
+  //         { name: "Basketball", url: "#" },
+  //         { name: "Esports", url: "/esports" },
+  //       ],
+  //     },
+  //     {
+  //       title: "Outdoor Sports",
+  //       items: [
+  //         { name: "Football", url: "#" },
+  //         { name: "Padel", url: "#" },
+  //         { name: "Tennis", url: "#" },
+  //         { name: "Sailing", url: "#" },
+  //         { name: "Motor Racing", url: "#" },
+  //         { name: "Cycle Racing", url: "#" },
+  //         { name: "Triathlon", url: "#" },
+  //       ],
+  //     },
+  //     {
+  //       title: "Both (Indoor & Outdoor)",
+  //       items: [
+  //         { name: "Track Athletics", url: "#" },
+  //         { name: "Field Athletics", url: "#" },
+  //       ],
+  //     },
+  //   ],
+  // },
 };
 
 const sportsDropdowns = {
@@ -83,6 +102,7 @@ const mainNavItems = [
   { name: "Pickleball", url: "/pickleball" },
   // { name: "Sports", url: "#" },
   { name: "About", url: "/about" },
+  { name: "Sports", url: "#", hasDropdown: true }, // NEW SPORTS MENU
   // { name: "Sports Fest", url: "#" },
   // { name: "Fest", url: "/music-festival" },
   // { name: "News & Events", url: "/#newandevents" },
@@ -115,8 +135,70 @@ export function MegaMenuHeader() {
     null
   );
   const [isScrolled, setIsScrolled] = useState(false);
+  const [sportsFromAPI, setSportsFromAPI] = useState<Array<{ _id: string; name: string; slug: string }>>([]);
+  const [isLoadingSports, setIsLoadingSports] = useState(false);
+  
   const timeoutRef = useRef<NodeJS.Timeout>();
   const pathname = usePathname();
+
+  // Fetch sports from API and filter only those with pages
+  useEffect(() => {
+    const fetchSports = async () => {
+      try {
+        setIsLoadingSports(true);
+        const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || '';
+        const response = await fetch(
+          `${API_BASE_URL}/web/sport/list?search=&galleryType=all&skip=0&limit=100`,
+          {
+            method: 'GET',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            cache: 'no-store',
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error('Failed to fetch sports');
+        }
+
+        const data = await response.json();
+        console.log('Sports API Response:', data);
+
+        // Filter to show only sports that have pages
+        // Match API sports with SPORTS_WITH_PAGES list
+        const sportsWithPages = data.data?.list
+          ?.filter((sport: any) => sport.isActive)
+          .map((sport: any) => {
+            // Find matching sport in SPORTS_WITH_PAGES
+            const sportWithPage = SPORTS_WITH_PAGES.find(
+              (s) => s.name.toLowerCase() === sport.name.toLowerCase()
+            );
+            
+            if (sportWithPage) {
+              return {
+                _id: sport._id,
+                name: sport.name,
+                slug: sportWithPage.slug,
+              };
+            }
+            return null;
+          })
+          .filter(Boolean) || [];
+
+        setSportsFromAPI(sportsWithPages);
+        console.log('Sports with pages:', sportsWithPages);
+      } catch (error) {
+        console.error('Error fetching sports:', error);
+        setSportsFromAPI([]);
+      } finally {
+        setIsLoadingSports(false);
+      }
+    };
+
+    fetchSports();
+  }, []);
+
   const handleMouseEnter = (item: string) => {
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
@@ -199,48 +281,86 @@ export function MegaMenuHeader() {
                       : "hover:font-bold"
                   )}>
                   <span>{item.name}</span>
-                  {megaMenuData[item.name] && (
+                  {(megaMenuData[item.name] || (item.name === "Sports" && sportsFromAPI.length > 0)) && (
                     <ChevronDown className="w-4 h-4" />
                   )}
                 </button>
               </Link>
 
-{activeDropdown === item.name && megaMenuData[item.name] && (
-  <div className="absolute top-full left-0 mt-0 z-50">
-    <div 
-      className={cn(
-        "grid gap-8 p-3 bg-white backdrop-blur-sm border border-slate-700/50 shadow-2xl rounded-lg",
-        megaMenuData[item.name].columns.length === 1 && "grid-cols-1 w-auto min-w-[280px]",
-        megaMenuData[item.name].columns.length === 2 && "grid-cols-2 w-auto min-w-[500px]",
-        megaMenuData[item.name].columns.length >= 3 && "grid-cols-3 w-full min-w-[700px]"
-      )}
-    >
-      {megaMenuData[item.name].columns.map((column, index) => (
-        <div key={index} className="space-y-1">
-          {column.title && (
-            <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3 px-3">
-              {column.title}
-            </h3>
-          )}
-          <ul className="space-y-1">
-            {column.items.map((subItem, subIndex) => (
-              <li key={subIndex}>
-                <Link
-                  href={subItem.url}
-                  className="flex items-center justify-between group px-4 py-3 text-primary hover:bg-primary/20 font-semibold rounded-md transition-all duration-200">
-                  <span className="text-sm group-hover:text-primary transition-colors">
-                    {subItem.name}
-                  </span>
-                  <ChevronRight className="w-4 h-4 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-200 text-primary" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </div>
-  </div>
-)}
+              {/* Regular Mega Menu Dropdown */}
+              {activeDropdown === item.name && megaMenuData[item.name] && (
+                <div className="absolute top-full left-0 mt-0 z-50">
+                  <div 
+                    className={cn(
+                      "grid gap-8 p-3 bg-white backdrop-blur-sm border border-slate-700/50 shadow-2xl rounded-lg",
+                      megaMenuData[item.name].columns.length === 1 && "grid-cols-1 w-auto min-w-[280px]",
+                      megaMenuData[item.name].columns.length === 2 && "grid-cols-2 w-auto min-w-[500px]",
+                      megaMenuData[item.name].columns.length >= 3 && "grid-cols-3 w-full min-w-[700px]"
+                    )}
+                  >
+                    {megaMenuData[item.name].columns.map((column, index) => (
+                      <div key={index} className="space-y-1">
+                        {column.title && (
+                          <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3 px-3">
+                            {column.title}
+                          </h3>
+                        )}
+                        <ul className="space-y-1">
+                          {column.items.map((subItem, subIndex) => (
+                            <li key={subIndex}>
+                              <Link
+                                href={subItem.url}
+                                className="flex items-center justify-between group px-4 py-3 text-primary hover:bg-primary/20 font-semibold rounded-md transition-all duration-200">
+                                <span className="text-sm group-hover:text-primary transition-colors">
+                                  {subItem.name}
+                                </span>
+                                <ChevronRight className="w-4 h-4 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-200 text-primary" />
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Sports Dropdown from API */}
+              {activeDropdown === "Sports" && item.name === "Sports" && sportsFromAPI.length > 0 && (
+                <div className="absolute top-full left-0 mt-0 z-50">
+                  <div className="grid gap-8 p-3 bg-white backdrop-blur-sm border border-slate-700/50 shadow-2xl rounded-lg grid-cols-1 w-auto min-w-[280px]">
+                    <div className="space-y-1">
+                      <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3 px-3">
+                        All Sports
+                      </h3>
+                      <ul className="space-y-1 max-h-[400px] overflow-y-auto">
+                        {isLoadingSports ? (
+                          <li className="px-4 py-3 text-sm text-gray-500">
+                            Loading sports...
+                          </li>
+                        ) : sportsFromAPI.length === 0 ? (
+                          <li className="px-4 py-3 text-sm text-gray-500">
+                            No sports available
+                          </li>
+                        ) : (
+                          sportsFromAPI.map((sport) => (
+                            <li key={sport._id}>
+                              <Link
+                                href={`/sports/${sport._id}`}
+                                className="flex items-center justify-between group px-4 py-3 text-primary hover:bg-primary/20 font-semibold rounded-md transition-all duration-200">
+                                <span className="text-sm group-hover:text-primary transition-colors">
+                                  {sport.name}
+                                </span>
+                                <ChevronRight className="w-4 h-4 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-200 text-primary" />
+                              </Link>
+                            </li>
+                          ))
+                        )}
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           ))}
         </nav>
@@ -350,7 +470,7 @@ export function MegaMenuHeader() {
                         <span>{item.name}</span>
                       </button>
                     </Link>
-                    {megaMenuData[item.name] && (
+                    {(megaMenuData[item.name] || (item.name === "Sports" && sportsFromAPI.length > 0)) && (
                       <button
                         className="px-2 py-2 hover:text-blue-300 transition-colors"
                         onClick={() =>
@@ -369,33 +489,63 @@ export function MegaMenuHeader() {
                   </div>
 
                   {/* Mobile Mega Menu */}
-{activeMobileSection === item.name &&
-  megaMenuData[item.name] && (
-    <div className="pl-4 mt-2 space-y-4">
-      {megaMenuData[item.name].columns.map(
-        (column, index) => (
-          <div key={index}>
-            {column.title && (
-              <h4 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-2">
-                {column.title}
-              </h4>
-            )}
-            <ul className="space-y-1">
-              {column.items.map((subItem, subIndex) => (
-                <li key={subIndex}>
-                  <Link
-                    href={subItem.url}
-                    className="block py-1 text-sm hover:text-blue-300 transition-colors">
-                    {subItem.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )
-      )}
-    </div>
-  )}
+                  {activeMobileSection === item.name &&
+                    megaMenuData[item.name] && (
+                      <div className="pl-4 mt-2 space-y-4">
+                        {megaMenuData[item.name].columns.map(
+                          (column, index) => (
+                            <div key={index}>
+                              {column.title && (
+                                <h4 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-2">
+                                  {column.title}
+                                </h4>
+                              )}
+                              <ul className="space-y-1">
+                                {column.items.map((subItem, subIndex) => (
+                                  <li key={subIndex}>
+                                    <Link
+                                      href={subItem.url}
+                                      className="block py-1 text-sm hover:text-blue-300 transition-colors">
+                                      {subItem.name}
+                                    </Link>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )
+                        )}
+                      </div>
+                    )}
+
+                  {/* Mobile Sports Dropdown from API */}
+                  {activeMobileSection === "Sports" && item.name === "Sports" && sportsFromAPI.length > 0 && (
+                    <div className="pl-4 mt-2 space-y-2">
+                      <h4 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-2">
+                        All Sports
+                      </h4>
+                      <ul className="space-y-1 max-h-[300px] overflow-y-auto">
+                        {isLoadingSports ? (
+                          <li className="py-1 text-sm text-gray-400">
+                            Loading sports...
+                          </li>
+                        ) : sportsFromAPI.length === 0 ? (
+                          <li className="py-1 text-sm text-gray-400">
+                            No sports available
+                          </li>
+                        ) : (
+                          sportsFromAPI.map((sport) => (
+                            <li key={sport._id}>
+                              <Link
+                                href={`/sports/${sport._id}`}
+                                className="block py-1 text-sm hover:text-blue-300 transition-colors">
+                                {sport.name}
+                              </Link>
+                            </li>
+                          ))
+                        )}
+                      </ul>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>

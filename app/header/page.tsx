@@ -29,8 +29,9 @@ const pickleballRegisterConfig = {
   menuColor: "#e1e31b",
   links: [
     { name: "About RUC", href: "/about" },
-    // { name: "News & Events", href: "/#newandevents" },
     { name: "Schedule", href: "/pickleball/pickleball-tournament-list" },
+    { name: "Gallery", href: "/gallery" },
+    { name: "Events", href: "/events" },
     // { 
     //   name: "Fest", 
     //   href: "#",
@@ -143,34 +144,35 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/50 bg-[color:var(--background)]">
-      <div className="container h-16 md:h-20 flex items-center justify-between px-4 md:px-6 lg:px-8">
+      <div className="relative container h-16 flex items-center px-4 md:px-6 lg:px-8">
         {/* Left: Logos */}
-        <div className="flex gap-6 items-end">
-          <Link href="/" className="flex items-end gap-3">
-            <Image
-              src={logo}
-              alt="Primary Logo"
-              width={100}
-              height={60}
-              className="md:h-12 h-8 w-auto"
-            />
-          </Link>
+{/* Logo – ABSOLUTE */}
+<div className="absolute left-5 top-1/2 -translate-y-1/2 z-20 flex items-center gap-3">
+  <Link href="/">
+    <Image
+      src="/images/Black-Theme-Secondary-Logo.png"
+      alt="Primary Logo"
+      width={150}
+      height={60}
+      className="md:h-14 h-8 w-auto"
+    />
+  </Link>
 
-          {subLogo && (
-            <Link href={`/${pathRoot}`}>
-              <Image
-                src={subLogo}
-                alt="Secondary Logo"
-                width={200}
-                height={60}
-                className="md:h-16 h-8 w-auto"
-              />
-            </Link>
-          )}
-        </div>
+  {subLogo && (
+    <Link href={`/${pathRoot}`}>
+      <Image
+        src={subLogo}
+        alt="Secondary Logo"
+        width={120}
+        height={60}
+        className="md:h-14 h-8 w-auto"
+      />
+    </Link>
+  )}
+</div>
 
         {/* Desktop Nav */}
-        <div className="hidden lg:flex items-center p-1 border border-border/30">
+        <div className="hidden lg:flex items-center mx-auto p-1 border border-border/30">
           {links.map((link) => (
             <div
               key={link.name}
