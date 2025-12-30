@@ -1,81 +1,134 @@
 "use client";
 
-import { Card, CardContent } from "@/components/ui/card";
+import Link from "next/link";
 import { Download } from "lucide-react";
+import AnimatedSection from "@/app/components/AnimatedSection/page";
 
-interface DownloadItem {
-  title: string;
-  subtitle: string;
-  description: string;
-  backgroundImage: string;
-  downloadUrl: string;
-  downloadText: string;
+interface HandbookDetail {
+  heading: string;
+  subHeading: string;
+  description?: string;
+  imageUrl?: string;
+  handBookUrl?: string;
+  points?: string[];
+  buttonText?: string;
+  buttonLink?: string;
 }
 
 interface SportVisitorInfoProps {
+  handbooks: HandbookDetail[];
   sectionTitle?: string;
-  sectionDescription?: string;
-  downloads: DownloadItem[];
+  sectionSubtitle?: string;
 }
 
 export default function SportVisitorInfo({
+  handbooks,
   sectionTitle = "Visitor Information",
-  sectionDescription = "Everything you need for an unforgettable tournament experience",
-  downloads,
+  sectionSubtitle = "Everything you need for an unforgettable tournament experience",
 }: SportVisitorInfoProps) {
-  if (!downloads || downloads.length === 0) return null;
+  // Helper function to get full URL for media files
+  const getMediaUrl = (mediaPath: string) => {
+    if (!mediaPath) return "";
+    const baseUrl = process.env.NEXT_PUBLIC_IMAGE_BASE_URL || "";
+    if (mediaPath.startsWith("http")) return mediaPath;
+    return `${baseUrl}${mediaPath}`;
+  };
+
+  if (!handbooks || handbooks.length === 0) return null;
 
   return (
     <section
-      id="visitors"
+      id="visitor-info"
       className="w-full py-12 md:py-16 lg:py-28 xl:py-36 bg-white">
-      <div className="container px-4 md:px-6 lg:px-8 max-w-6xl mx-auto">
-        <div className="text-center mb-12 md:mb-16">
-          <h2 className="font-anton tracking-tight text-black text-3xl sm:text-4xl md:text-5xl lg:text-6xl mb-4 md:mb-6">
-            {sectionTitle}
-          </h2>
-          <p className="text-base sm:text-lg md:text-xl font-montserrat text-black/80 max-w-3xl mx-auto leading-relaxed px-4">
-            {sectionDescription}
-          </p>
-        </div>
+      <div className="container px-4 md:px-6 lg:px-8">
+        {/* Section Header */}
+        <AnimatedSection>
+          <div className="text-center mb-8 md:mb-12">
+            <h2 className="font-anton tracking-tight text-black text-3xl sm:text-4xl md:text-5xl lg:text-6xl mb-3">
+              {sectionTitle}
+            </h2>
+            <p className="text-base md:text-lg font-montserrat text-gray-600 max-w-3xl mx-auto">
+              {sectionSubtitle}
+            </p>
+          </div>
+        </AnimatedSection>
 
-        <div className="grid md:grid-cols-2 gap-6 md:gap-8">
-          {downloads.map((item, index) => (
-            <Card
-              key={index}
-              className="group bg-white/10 backdrop-blur-md border border-white/20 shadow-2xl hover:shadow-3xl transition-all duration-500 overflow-hidden hover:bg-white/15">
-              <div className="relative h-48 sm:h-64">
-                <div
-                  className="absolute inset-0 bg-cover bg-center"
-                  style={{ backgroundImage: `url('${item.backgroundImage}')` }}></div>
-                <div className="absolute inset-0 bg-black/20 z-10">
-                  <div className="absolute bottom-4 md:bottom-6 left-4 md:left-6 text-white">
-                    <h3 className="text-2xl md:text-3xl font-anton tracking-tight mb-1 md:mb-2">
-                      {item.title}
+        {/* Cards Grid */}
+        <AnimatedSection delay={0.2}>
+          <div className="grid md:grid-cols-2 gap-6 md:gap-8 max-w-5xl mx-auto">
+            {handbooks.map((handbook, index) => (
+              <div
+                key={index}
+                className="group bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300">
+                {/* Image Section with Title Overlay */}
+                <div className="relative h-[200px] md:h-[240px] overflow-hidden">
+                  {handbook.imageUrl ? (
+                    <div
+                      className="absolute inset-0 bg-cover bg-center transition-transform duration-300 group-hover:scale-105"
+                      style={{
+                        backgroundImage: `url('${getMediaUrl(handbook.imageUrl)}')`,
+                      }}>
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent"></div>
+                    </div>
+                  ) : (
+                    <div className="absolute inset-0 bg-primary">
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
+                    </div>
+                  )}
+
+                  {/* Title on Image */}
+                  <div className="absolute bottom-0 left-0 right-0 p-6">
+                    <h3 className="text-2xl md:text-3xl font-anton text-white">
+                      {handbook.heading}
                     </h3>
-                    <p className="text-white/90 font-montserrat text-base md:text-lg">
-                      {item.subtitle}
+                    <p className="text-sm md:text-base font-montserrat text-white/90 mt-1">
+                      {handbook.subHeading}
                     </p>
                   </div>
                 </div>
+
+                {/* Content Section */}
+                <div className="p-6 bg-white">
+                  {/* Description or Points */}
+                  {handbook.points && handbook.points.length > 0 ? (
+                    <div className="mb-6">
+                      {handbook.points.map((point, idx) => (
+                        <p
+                          key={idx}
+                          className="text-sm md:text-base text-gray-600 font-montserrat mb-2">
+                          {point}
+                        </p>
+                      ))}
+                    </div>
+                  ) : handbook.description ? (
+                    <p className="text-sm md:text-base text-gray-600 font-montserrat mb-6">
+                      {handbook.description}
+                    </p>
+                  ) : null}
+
+                  {/* Download Button */}
+                  {handbook.handBookUrl ? (
+                    <Link
+                      href={getMediaUrl(handbook.handBookUrl)}
+                      target="_blank"
+                      download
+                      className="inline-flex items-center text-black gap-2 text-sm md:text-base font-montserrat font-semibold hover:text-primary transition-colors">
+                      <Download className="w-4 h-4" />
+                      {handbook.buttonText || "Download Handbook"}
+                    </Link>
+                  ) : handbook.buttonLink ? (
+                    <Link
+                      href={handbook.buttonLink}
+                      className="inline-flex items-center text-black gap-2 text-sm md:text-base font-montserrat font-semibold  hover:text-primary transition-colors">
+                      <Download className="w-4 h-4" />
+                      {handbook.buttonText || "Download"}
+                    </Link>
+                  ) : null}
+                </div>
               </div>
-
-              <CardContent className="p-6 md:p-8">
-                <p className="font-montserrat text-black/80 text-sm md:text-base lg:text-lg mb-6 md:mb-8 leading-relaxed">
-                  {item.description}
-                </p>
-
-                <a
-                  href={item.downloadUrl}
-                  download
-                  className="inline-flex items-center justify-center gap-2 font-montserrat font-bold border-primary-foreground text-primary-foreground hover:border-none hover:bg-transparent hover:text-black hover:underline">
-                  <Download className="h-4 w-4" />
-                  {item.downloadText}
-                </a>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+            ))}
+          </div>
+        </AnimatedSection>
       </div>
     </section>
   );

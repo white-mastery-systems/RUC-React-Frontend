@@ -6,23 +6,23 @@ import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import AnimatedSection from "@/app/components/AnimatedSection/page";
 
-interface SportCountdownProps {
+interface SportCounterProps {
   eventName: string;
   eventSubtitle: string;
-  targetDate: string;
-  logoImage: string;
+  targetDate: string; // ISO date string
+  logoImage?: string;
   registerLink?: string;
   registerButtonText?: string;
 }
 
-export default function SportCountdown({
+export default function SportCounter({
   eventName,
   eventSubtitle,
   targetDate,
   logoImage,
   registerLink = "/register",
   registerButtonText = "Register Now",
-}: SportCountdownProps) {
+}: SportCounterProps) {
   const [timeLeft, setTimeLeft] = useState({
     days: "--",
     hours: "--",
@@ -32,7 +32,20 @@ export default function SportCountdown({
 
   const [isCountdownActive, setIsCountdownActive] = useState(true);
 
+  // Helper function to get full URL for media files
+  const getMediaUrl = (mediaPath: string) => {
+    if (!mediaPath) return "";
+    const baseUrl = process.env.NEXT_PUBLIC_IMAGE_BASE_URL || "";
+    if (mediaPath.startsWith("http")) return mediaPath;
+    return `${baseUrl}${mediaPath}`;
+  };
+
   useEffect(() => {
+    if (!targetDate) {
+      setIsCountdownActive(false);
+      return;
+    }
+
     const target = new Date(targetDate);
 
     const interval = setInterval(() => {
@@ -62,7 +75,11 @@ export default function SportCountdown({
     return () => clearInterval(interval);
   }, [targetDate]);
 
-  if (!isCountdownActive) return null;
+  // Note: Counter will always show, even if event has passed
+  // If you want to hide it after the event, uncomment the lines below:
+  // if (!isCountdownActive) {
+  //   return null;
+  // }
 
   return (
     <section
@@ -71,13 +88,20 @@ export default function SportCountdown({
       <AnimatedSection>
         <div className="container px-4 md:px-6 lg:px-8">
           <div className="flex flex-col lg:flex-row justify-between gap-4 md:gap-6 items-center">
-            <Image
-              src={logoImage}
-              alt="Event Logo"
-              width={500}
-              height={50}
-              className="h-20 md:h-28 w-auto opacity-90 flex md:order-2"
-            />
+            {/* Logo */}
+            {logoImage && (
+              <div className="flex md:order-2">
+                <Image
+                  src={getMediaUrl(logoImage)}
+                  alt="Event Logo"
+                  width={500}
+                  height={50}
+                  className="h-20 md:h-28 w-auto opacity-90"
+                />
+              </div>
+            )}
+
+            {/* Event Info */}
             <div className="flex items-center gap-3 md:gap-4 md:order-1">
               <div className="text-center lg:text-left">
                 <h3 className="text-2xl md:text-lg lg:text-2xl xl:text-3xl font-anton uppercase">
@@ -89,6 +113,7 @@ export default function SportCountdown({
               </div>
             </div>
 
+            {/* Countdown */}
             <div className="flex items-center gap-2 md:gap-3 lg:gap-4 md:order-3">
               {["days", "hours", "minutes", "seconds"].map((unit, index) => (
                 <div
@@ -104,15 +129,18 @@ export default function SportCountdown({
               ))}
             </div>
 
-            <div className="flex items-center md:order-4">
-              <Link href={registerLink}>
-                <Button
-                  variant="white"
-                  className="font-montserrat text-white font-bold px-6 md:px-8 py-2 md:py-3 text-sm md:text-base lg:text-lg shadow-lg transition-all duration-200 bg-[#1d1c0f] hover:bg-[#1d1c0f]">
-                  {registerButtonText}
-                </Button>
-              </Link>
-            </div>
+            {/* Register Button */}
+            {registerButtonText && registerLink && (
+              <div className="flex items-center md:order-4">
+                <Link href={registerLink}>
+                  <Button
+                    variant="white"
+                    className="font-montserrat text-white font-bold px-6 md:px-8 py-2 md:py-3 text-sm md:text-base lg:text-lg shadow-lg transition-all duration-200 bg-[#1d1c0f] hover:bg-[#1d1c0f]">
+                    {registerButtonText}
+                  </Button>
+                </Link>
+              </div>
+            )}
           </div>
         </div>
       </AnimatedSection>

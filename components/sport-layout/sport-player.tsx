@@ -25,12 +25,14 @@ interface SportAthletesProps {
   tournamentPlayers: FormatWithPlayers[] | null;
   isLoading: boolean;
   viewAllLink?: string;
+  sectionTitle?: string;
 }
 
 export default function SportAthletes({
   tournamentPlayers,
   isLoading,
   viewAllLink,
+  sectionTitle = "Meet the Contenders",
 }: SportAthletesProps) {
   const [carouselApi, setCarouselApi] = useState<CarouselApi | null>(null);
   const [activeTab, setActiveTab] = useState("");
@@ -134,7 +136,7 @@ export default function SportAthletes({
       <div className="container px-4 md:px-6 lg:px-8">
         <div className="flex md:flex-row items-start md:items-center justify-between mb-6 md:mb-8 gap-4">
           <h2 className="font-anton tracking-tight text-foreground text-3xl sm:text-4xl md:text-5xl lg:text-6xl">
-            Meet the Contenders
+            {sectionTitle}
           </h2>
           <div className="flex items-center gap-3 md:gap-4">
             {viewAllLink && (
@@ -174,6 +176,10 @@ export default function SportAthletes({
           <div className="flex flex-col items-center justify-center py-12">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mb-4"></div>
             <p className="text-gray-500">Loading players...</p>
+          </div>
+        ) : !athletes || athletes.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-12">
+            <p className="text-lg font-montserrat text-gray-500">No players found</p>
           </div>
         ) : (
           <Tabs className="w-full" value={activeTab} onValueChange={setActiveTab}>

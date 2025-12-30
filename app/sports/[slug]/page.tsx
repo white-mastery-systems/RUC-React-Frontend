@@ -4,198 +4,263 @@ import { useEffect, useState } from "react";
 import Header from "@/app/header/page";
 import Footer from "@/app/footer/page";
 import SportHero from "@/components/sport-layout/sport-banner";
-import SportCountdown from "@/components/sport-layout/sport-counter";
+import SportCounter from "@/components/sport-layout/sport-counter";
 import SportTournamentInfo from "@/components/sport-layout/sport-tournament-info";
 import SportAthletes from "@/components/sport-layout/sport-player";
 import SportVideos from "@/components/sport-layout/sport-videos";
-import SportGallery from "@/components/sport-layout/sport-gallery";
-import SportSponsors from "@/components/sport-layout/sport-sponsors";
+import SportPhotos from "@/components/sport-layout/sport-gallery";
 import SportVisitorInfo from "@/components/sport-layout/sport-visitor-info";
-import SportStreamBanner from "@/components/sport-layout/sport-cta";
+import SportSponsors from "@/components/sport-layout/sport-sponsors";
+import SportCTABand from "@/components/sport-layout/sport-cta";
 import {
-  getTournamentDetails,
+  getSportLayout,
+  getAllHeroImages,
+  getCounterSection,
+  getTournamentDetailsSection,
+  getPlayerListSection,
+  getVideoGallerySection,
+  getPhotoGallerySection,
+  getVisitorInfoSection,
+  getSponsorsSection,
+  getCTABandSection,
   getTournamentPlayers,
-  type TournamentDetails,
+  type HeroImage,
+  type CounterDetails,
+  type TournamentDetailsSection,
+  type TournamentInfoData,
+  type PlayerListSection,
+  type VideoItem,
+  type PhotoItem,
+  type HandbookDetail,
+  type SponsorItem,
+  type CTABandData,
   type FormatWithPlayers,
 } from "@/utils/sport-api";
 
 interface PageProps {
-  params: { slug: string };
+  params: { slug: string }; // slug is the sport ID
 }
 
 export default function SportPage({ params }: PageProps) {
-  const [tournamentDetails, setTournamentDetails] = useState<TournamentDetails | null>(null);
+  const [heroSlides, setHeroSlides] = useState<HeroImage[]>([]);
+  const [counterData, setCounterData] = useState<CounterDetails | null>(null);
+  const [tournamentSection, setTournamentSection] = useState<TournamentDetailsSection | null>(null);
+  const [tournamentInfo, setTournamentInfo] = useState<TournamentInfoData | null>(null);
+  const [playerSection, setPlayerSection] = useState<PlayerListSection | null>(null);
   const [tournamentPlayers, setTournamentPlayers] = useState<FormatWithPlayers[] | null>(null);
+  const [videos, setVideos] = useState<VideoItem[]>([]);
+  const [photos, setPhotos] = useState<PhotoItem[]>([]);
+  const [handbooks, setHandbooks] = useState<HandbookDetail[]>([]);
+  const [handbookHeading, setHandbookHeading] = useState<string>("Visitor Information");
+  const [sponsors, setSponsors] = useState<SponsorItem[]>([]);
+  const [sponsorsHeading, setSponsorsHeading] = useState<string>("Our Sponsors");
+  const [ctaBand, setCTABand] = useState<CTABandData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-
-  // Sport-specific ID - this would come from API or config
-  const tournamentId = "68d5ab23e0b01103ed054bf0";
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const fetchData = async () => {
+    const fetchSportData = async () => {
       try {
-        const details = await getTournamentDetails(tournamentId);
-        const players = await getTournamentPlayers(tournamentId);
+        setIsLoading(true);
+        setError(null);
+        const sportId = params.slug;
 
-        setTournamentDetails(details);
-        setTournamentPlayers(players);
-        console.log("Tournament Details:", details);
-        console.log("Tournament Players:", players);
+        console.log("=== FETCHING SPORT LAYOUT ===");
+        console.log("Sport ID:", sportId);
+
+        // Fetch sport layout from API
+        const layout = await getSportLayout(sportId);
+
+        if (!layout) {
+          throw new Error("Failed to load sport layout");
+        }
+
+        console.log("Sport Layout Response:", layout);
+
+        // 1. Get ALL hero images (for slider)
+        const heroImages = getAllHeroImages(layout);
+        if (heroImages.length > 0) {
+          setHeroSlides(heroImages);
+          console.log(`✓ Found ${heroImages.length} hero image(s)`);
+        }
+
+        // 2. Get counter section data
+        const counter = getCounterSection(layout);
+        if (counter) {
+          setCounterData(counter);
+          console.log("✓ Counter section data:", counter);
+        } else {
+          console.log("⚠ No counter section or tournament details");
+        }
+
+        // 3. Get tournament details section
+        const { section, info } = getTournamentDetailsSection(layout);
+        if (section && info) {
+          setTournamentSection(section);
+          setTournamentInfo(info);
+          console.log("✓ Tournament details section");
+        }
+
+        // 4. Get player list section and fetch players
+        const { section: playerSec, tournamentId } = getPlayerListSection(layout);
+        if (playerSec && tournamentId) {
+          setPlayerSection(playerSec);
+          console.log("✓ Player list section");
+          
+          // Fetch tournament players
+          const players = await getTournamentPlayers(tournamentId);
+          if (players) {
+            setTournamentPlayers(players);
+            console.log("✓ Tournament players loaded");
+          }
+        }
+
+        // 5. Get video gallery
+        const videoList = getVideoGallerySection(layout);
+        if (videoList.length > 0) {
+          setVideos(videoList);
+          console.log(`✓ Found ${videoList.length} video(s)`);
+        }
+
+        // 6. Get photo gallery
+        const photoList = getPhotoGallerySection(layout);
+        if (photoList.length > 0) {
+          setPhotos(photoList);
+          console.log(`✓ Found ${photoList.length} photo(s)`);
+        }
+
+        // 7. Get visitor information / handbook
+        const { handbooks: handbookList, heading: handbookTitle } = getVisitorInfoSection(layout);
+        if (handbookList.length > 0) {
+          setHandbooks(handbookList);
+          setHandbookHeading(handbookTitle);
+          console.log(`✓ Found ${handbookList.length} handbook(s)`);
+        }
+
+        // 8. Get sponsors
+        const { sponsors: sponsorList, heading: sponsorTitle } = getSponsorsSection(layout);
+        if (sponsorList.length > 0) {
+          setSponsors(sponsorList);
+          setSponsorsHeading(sponsorTitle);
+          console.log(`✓ Found ${sponsorList.length} sponsor(s)`);
+        }
+
+        // 9. Get CTA band
+        const ctaBandData = getCTABandSection(layout);
+        if (ctaBandData) {
+          setCTABand(ctaBandData);
+          console.log("✓ CTA band loaded");
+        }
+
+        console.log("=== DATA FETCH COMPLETE ===");
       } catch (error) {
-        console.error("Error setting tournament data:", error);
+        console.error("Error fetching sport data:", error);
+        setError("Failed to load sport data. Please try again later.");
       } finally {
         setIsLoading(false);
       }
     };
 
-    fetchData();
-  }, []);
+    fetchSportData();
+  }, [params.slug]);
 
-  // Static data (replace with API calls later)
-  const videos = [
-    {
-      title: "Tournament Highlights: Day 1",
-      description: "Catch all the action from the opening day of the championship!",
-      videoUrl: "/videos/pickleball/day1-highlight-1.mp4",
-      thumbnailUrl: "/videos/pickleball/day1-highlight-1.png",
-    },
-    {
-      title: "Tournament Highlights: Day 2",
-      description: "Relive the thrilling moments of the championship final.",
-      videoUrl: "/videos/pickleball/day2-highlight-1.mp4",
-      thumbnailUrl: "",
-    },
-  ];
+  // Loading state
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-white">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-xl font-montserrat text-black">Loading sport...</p>
+        </div>
+      </div>
+    );
+  }
 
-  const galleryImages = [
-    {
-      title: "Opening Ceremony",
-      description: "The grand opening ceremony",
-      imageUrl: "/gallery/pickleball/1.jpg",
-    },
-    {
-      title: "Championship Match",
-      description: "Intense moments from the championship final",
-      imageUrl: "/gallery/pickleball/2.jpg",
-    },
-  ];
-
-  const titleSponsor = {
-    name: "Cheers Music",
-    logo: "/images/sponsor/title/cheers_music.png",
-  };
-
-  const associateSponsors = [
-    { name: "AWIPL", logo: "/images/sponsor/associate/awipl.png" },
-    { name: "DRA", logo: "/images/sponsor/associate/dra.png" },
-    { name: "Harrier EV", logo: "/images/sponsor/associate/harrier.png" },
-  ];
-
-  const partnerCategories = [
-    {
-      title: "Association Partner",
-      partners: [
-        { name: "IPA", logo: "/images/partner/association/ipa.png" },
-        { name: "PWR", logo: "/images/partner/association/pwr.png" },
-      ],
-    },
-    {
-      title: "Equipment Partner",
-      partners: [
-        { name: "FRANKLIN", logo: "/images/partner/equipment/franklin.png" },
-      ],
-    },
-  ];
-
-  const visitorDownloads = [
-    {
-      title: "Tournament Handbook",
-      subtitle: "Complete tournament guide",
-      description: "Download our comprehensive tournament handbook with all the essential information you need for game day.",
-      backgroundImage: "/images/handbook.jpg",
-      downloadUrl: "/images/RUC-Tournament-Handbook-3.0.pdf",
-      downloadText: "Download Handbook",
-    },
-    {
-      title: "Plan Your Visit",
-      subtitle: "Essential visitor information",
-      description: "Discover everything you need to know about visiting the tournament, including venue maps, parking information, and local amenities.",
-      backgroundImage: "/gallery/pickleball/22.jpg",
-      downloadUrl: "/images/Visitor-Guide.pdf",
-      downloadText: "Download Guide",
-    },
-  ];
+  // Error state
+  if (error) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-white">
+        <div className="text-center">
+          <h1 className="text-3xl font-anton text-black mb-4">Error</h1>
+          <p className="text-lg font-montserrat text-gray-600">{error}</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col min-h-[100dvh] theme-pickleball">
       <Header />
       <main className="flex-1">
-        {/* Hero Section */}
-        <SportHero
-          title="Where Legends Rise"
-          subtitle="Step into the arena of high-stakes battles, electric crowds, and unforgettable moments of the pickleball tournament."
-          bannerImage="/images/pb-banner.jpg"
-          showScheduleButton={false}
-        />
+        {/* 1. Hero Section - Slider or Static */}
+        {heroSlides.length > 0 && (
+          <SportHero slides={heroSlides} autoPlayInterval={5000} />
+        )}
 
-        {/* Countdown Timer */}
-        <SportCountdown
-          eventName="PICKLEBALL BY THE BAY 2025"
-          eventSubtitle="Upcoming Tournament"
-          targetDate="2025-09-26T00:00:00"
-          logoImage="/images/ruc_pickleball.jpg"
-          registerLink="/register"
-          registerButtonText="Register Now"
-        />
+        {/* 2. Counter Section - Countdown Timer */}
+        {counterData && (
+          <SportCounter
+            eventName={counterData.eventName}
+            eventSubtitle={counterData.eventSubtitle}
+            targetDate={counterData.targetDate}
+            logoImage={counterData.logoImage}
+            registerLink={counterData.registerLink}
+            registerButtonText={counterData.registerButtonText}
+          />
+        )}
 
-        {/* Tournament Information */}
-        <SportTournamentInfo
-          title="Pickleball by the bay"
-          subtitle="SEPT 26–28, 2025"
-          description="Watch the fiercest pickleball battles unfold as champions rise, rivalries ignite, and the crowd fuels the fire."
-          dates="September 26th, 27th & 28th – 2025"
-          location={{
-            venue: "VGP Golden Beach Resort – Beach Lawn",
-            address: "No.5/159, East Coast Road, Injambakkam, Chennai – 600 115, Tamil Nadu, India",
-          }}
-          registrationDeadline="September 10th 2025"
-          bannerImage="/images/pb-banner1.jpg"
-          drawsLink={`/pickleball/pickleball-tournament-details/${tournamentId}?tab=draws`}
-          playersLink={`/pickleball/pickleball-tournament-details/${tournamentId}?tab=player-list`}
-        />
+        {/* 3. Tournament Details Section */}
+        {tournamentSection && tournamentInfo && (
+          <SportTournamentInfo section={tournamentSection} info={tournamentInfo} />
+        )}
 
-        {/* Athletes Section */}
-        <SportAthletes
-          tournamentPlayers={tournamentPlayers}
-          isLoading={isLoading}
-          viewAllLink={`/pickleball/pickleball-tournament-details/${tournamentId}?tab=player-list`}
-        />
+        {/* 4. Players Section - Show even if no players */}
+        {playerSection && (
+          <SportAthletes
+            tournamentPlayers={tournamentPlayers}
+            isLoading={false}
+            viewAllLink={tournamentInfo ? `/sports/${params.slug}/players` : undefined}
+            sectionTitle={playerSection.heading || "Meet the Contenders"}
+          />
+        )}
 
-        {/* Videos Section */}
-        <SportVideos videos={videos} sectionTitle="Latest Videos" />
+        {/* 5. Videos Section */}
+        {videos.length > 0 && (
+          <SportVideos videos={videos} sectionTitle="Latest Videos" />
+        )}
 
-        {/* Gallery Section */}
-        <SportGallery images={galleryImages} sectionTitle="Photo Gallery" />
+        {/* 6. Photos Section */}
+        {photos.length > 0 && (
+          <SportPhotos photos={photos} sectionTitle="Photo Gallery" />
+        )}
 
-        {/* Visitor Information */}
-        <SportVisitorInfo
-          sectionTitle="Visitor Information"
-          sectionDescription="Everything you need for an unforgettable tournament experience"
-          downloads={visitorDownloads}
-        />
+        {/* 7. Visitor Information Section */}
+        {handbooks.length > 0 && (
+          <SportVisitorInfo handbooks={handbooks} sectionTitle={handbookHeading} />
+        )}
 
-        {/* Sponsors & Partners */}
-        <SportSponsors
-          titleSponsor={titleSponsor}
-          associateSponsors={associateSponsors}
-          partnerCategories={partnerCategories}
-        />
+        {/* 8. Sponsors Section */}
+        {sponsors.length > 0 && (
+          <SportSponsors sponsors={sponsors} sectionTitle={sponsorsHeading} />
+        )}
 
-        {/* Live Streaming Banner */}
-        <SportStreamBanner
-          title="Stream the excitement live with us"
-          backgroundImage="/images/pb-banner2.jpg"
-        />
+        {/* 9. CTA Band Section */}
+        {ctaBand && <SportCTABand ctaData={ctaBand} />}
+
+        {/* No data fallback */}
+        {heroSlides.length === 0 &&
+          !counterData &&
+          !tournamentSection &&
+          videos.length === 0 &&
+          photos.length === 0 &&
+          handbooks.length === 0 &&
+          sponsors.length === 0 && (
+            <div className="flex items-center justify-center min-h-[50vh]">
+              <p className="text-xl font-montserrat text-gray-600">
+                No content available for this sport.
+              </p>
+            </div>
+          )}
       </main>
       <Footer />
     </div>
