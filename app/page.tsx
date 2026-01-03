@@ -8,6 +8,8 @@ import {
   HeroImage,
   aboutSection,
   FeaturedVideoItem,
+  PosterCard,
+  Photo,
   getHomeEvents,
   getHomeNews,
 } from "@/utils/home-api";
@@ -16,6 +18,8 @@ import AboutSection from "@/components/home-layout/about-section";
 import FeaturedVideos from "@/components/home-layout/featured-videos";
 import JoinRucMovement from "@/components/home-layout/join-ruc-moment";
 import EventsAndNews from "@/components/home-layout/news-and-events";
+import TournamentDetails from "@/components/home-layout/tournament-details";
+import PhotoGallery from "@/components/home-layout/photo-gallery";
 
 // Define section data structure
 interface SectionData {
@@ -34,6 +38,8 @@ export default function Component() {
   const [aboutSectionData, setAboutSectionData] = useState<aboutSection | null>(null);
   const [featuredVideos, setFeaturedVideos] = useState<FeaturedVideoItem[]>([]);
   const [joinRucData, setJoinRucData] = useState<any>(null);
+  const [posterCards, setPosterCards] = useState<PosterCard[]>([]);
+  const [photos, setPhotos] = useState<Photo[]>([]);
   const [eventItems, setEventItems] = useState<any[]>([]);
   const [newsItems, setNewsItems] = useState<any[]>([]);
 
@@ -121,20 +127,26 @@ export default function Component() {
 
               case "photo_gallery":
                 if (section.photos && section.photos.length > 0) {
+                  // Sort photos by rank
+                  const sortedPhotos = [...section.photos].sort((a: any, b: any) => (a.rank || 0) - (b.rank || 0));
+                  setPhotos(sortedPhotos);
                   processedSections.push({
                     type: "photo_gallery",
                     rank: section.rank,
-                    data: section.photos
+                    data: sortedPhotos
                   });
                 }
                 break;
 
               case "poster_cards":
                 if (section.posterCards && section.posterCards.length > 0) {
+                  // Sort poster cards by rank
+                  const sortedPosterCards = [...section.posterCards].sort((a: any, b: any) => a.rank - b.rank);
+                  setPosterCards(sortedPosterCards);
                   processedSections.push({
                     type: "poster_cards",
                     rank: section.rank,
-                    data: section.posterCards
+                    data: sortedPosterCards
                   });
                 }
                 break;
@@ -214,12 +226,10 @@ export default function Component() {
         return <EventsAndNews key={`events-${index}`} eventItems={eventItems} newsItems={newsItems} />;
 
       case "photo_gallery":
-        // You can create a PhotoGallery component and render it here
-        return null;
+        return <PhotoGallery key={`gallery-${index}`} photos={section.data} sectionTitle="Photo Gallery" />;
 
       case "poster_cards":
-        // You can create a PosterCards component and render it here
-        return null;
+        return <TournamentDetails key={`tournament-${index}`} posterCards={section.data} />;
 
       default:
         return null;

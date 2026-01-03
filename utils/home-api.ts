@@ -61,13 +61,29 @@ export interface JoinRucSection {
   }[];
 }
 
+export interface PosterCard {
+  title: string;
+  description: string;
+  dateTime: string;
+  imageUrl: string;
+  rank: number;
+  _id?: string;
+}
+
+export interface Photo {
+  title?: string;
+  imageUrl: string;
+  rank?: number;
+}
+
 export interface Section {
   type: string;
   heroImages: HeroImage[];
   aboutDetails: aboutSection;
   rucMovementDetails: JoinRucSection;
+  posterCards: PosterCard[];
   videos: FeaturedVideoItem[];
-  photos: any[];
+  photos: Photo[];
   rank: number;
   isActive: boolean;
   _id: string;
@@ -145,4 +161,3 @@ export const getHomeNews = async (): Promise<any> => {
     throw error;
   }
 };
-

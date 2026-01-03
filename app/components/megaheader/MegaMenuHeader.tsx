@@ -21,20 +21,8 @@ interface MegaMenuData {
 interface Sport {
   _id: string;
   name: string;
-  slug: string;
-  hasPage?: boolean;
-  isActive?: boolean;
+  isActive: boolean;
 }
-
-// Sports that have pages (manually maintained list)
-// Update this list when you create new sport pages
-const SPORTS_WITH_PAGES = [
-  { name: "Pickleball", slug: "pickleball" },
-  { name: "Esports", slug: "esports" },
-  // Add more sports here as you create their pages:
-  // { name: "Football", slug: "football" },
-  // { name: "Tennis", slug: "tennis" },
-];
 
 const megaMenuData: MegaMenuData = {
   "Fest": {
@@ -135,13 +123,13 @@ export function MegaMenuHeader() {
     null
   );
   const [isScrolled, setIsScrolled] = useState(false);
-  const [sportsFromAPI, setSportsFromAPI] = useState<Array<{ _id: string; name: string; slug: string }>>([]);
+  const [sportsFromAPI, setSportsFromAPI] = useState<Sport[]>([]);
   const [isLoadingSports, setIsLoadingSports] = useState(false);
   
   const timeoutRef = useRef<NodeJS.Timeout>();
   const pathname = usePathname();
 
-  // Fetch sports from API and filter only those with pages
+  // Fetch all active sports from API
   useEffect(() => {
     const fetchSports = async () => {
       try {
@@ -165,29 +153,17 @@ export function MegaMenuHeader() {
         const data = await response.json();
         console.log('Sports API Response:', data);
 
-        // Filter to show only sports that have pages
-        // Match API sports with SPORTS_WITH_PAGES list
-        const sportsWithPages = data.data?.list
-          ?.filter((sport: any) => sport.isActive)
-          .map((sport: any) => {
-            // Find matching sport in SPORTS_WITH_PAGES
-            const sportWithPage = SPORTS_WITH_PAGES.find(
-              (s) => s.name.toLowerCase() === sport.name.toLowerCase()
-            );
-            
-            if (sportWithPage) {
-              return {
-                _id: sport._id,
-                name: sport.name,
-                slug: sportWithPage.slug,
-              };
-            }
-            return null;
-          })
-          .filter(Boolean) || [];
+        // Filter only active sports and map to our format
+        const activeSports = data.data?.list
+          ?.filter((sport: Sport) => sport.isActive)
+          .map((sport: Sport) => ({
+            _id: sport._id,
+            name: sport.name,
+            isActive: sport.isActive,
+          })) || [];
 
-        setSportsFromAPI(sportsWithPages);
-        console.log('Sports with pages:', sportsWithPages);
+        setSportsFromAPI(activeSports);
+        console.log('Active sports:', activeSports);
       } catch (error) {
         console.error('Error fetching sports:', error);
         setSportsFromAPI([]);
@@ -325,7 +301,7 @@ export function MegaMenuHeader() {
                 </div>
               )}
 
-              {/* Sports Dropdown from API */}
+              {/* Sports Dropdown from API - Show ALL active sports */}
               {activeDropdown === "Sports" && item.name === "Sports" && sportsFromAPI.length > 0 && (
                 <div className="absolute top-full left-0 mt-0 z-50">
                   <div className="grid gap-8 p-3 bg-white backdrop-blur-sm border border-slate-700/50 shadow-2xl rounded-lg grid-cols-1 w-auto min-w-[280px]">
@@ -517,7 +493,7 @@ export function MegaMenuHeader() {
                       </div>
                     )}
 
-                  {/* Mobile Sports Dropdown from API */}
+                  {/* Mobile Sports Dropdown from API - Show ALL active sports */}
                   {activeMobileSection === "Sports" && item.name === "Sports" && sportsFromAPI.length > 0 && (
                     <div className="pl-4 mt-2 space-y-2">
                       <h4 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-2">
