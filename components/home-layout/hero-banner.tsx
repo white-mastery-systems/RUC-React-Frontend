@@ -75,8 +75,8 @@ export default function HeroBanner({ heroSlides, isLoading = false }: HeroBanner
     console.log("Current Image Index:", currentImageIndex);
     if (heroSlides.length > 0) {
       console.log("Current Slide:", heroSlides[currentImageIndex]);
-      console.log("Desktop Image Path:", heroSlides[currentImageIndex]?.desktopImage);
-      console.log("Full Image URL:", getImageUrl(heroSlides[currentImageIndex]?.desktopImage));
+      console.log("Desktop Image:", getImageUrl(heroSlides[currentImageIndex]?.desktopImage));
+      console.log("Mobile Image:", getImageUrl(heroSlides[currentImageIndex]?.mobileImage));
     }
     console.log("======================");
   }, [heroSlides, currentImageIndex, isLoading]);
@@ -90,19 +90,32 @@ export default function HeroBanner({ heroSlides, isLoading = false }: HeroBanner
       ) : heroSlides.length > 0 ? (
         <>
           {heroSlides.map((slide, index) => {
-            const imageUrl = getImageUrl(slide.desktopImage);
-            console.log(`Slide ${index} Image URL:`, imageUrl);
+            const desktopImageUrl = getImageUrl(slide.desktopImage);
+            const mobileImageUrl = getImageUrl(slide.mobileImage);
             
             return (
               <div
                 key={slide._id || index}
-                className={`absolute inset-0 bg-cover bg-center transition-opacity duration-1000 ${
+                className={`absolute inset-0 transition-opacity duration-1000 ${
                   index === currentImageIndex ? "opacity-100" : "opacity-0"
                 }`}
-                style={{
-                  backgroundImage: `url('${imageUrl}')`,
-                }}
-              />
+              >
+                {/* Mobile Image - Hidden on desktop */}
+                <div 
+                  className="absolute inset-0 bg-cover bg-center md:hidden"
+                  style={{
+                    backgroundImage: `url('${mobileImageUrl}')`,
+                  }}
+                />
+                
+                {/* Desktop Image - Hidden on mobile */}
+                <div 
+                  className="absolute inset-0 bg-cover bg-center hidden md:block"
+                  style={{
+                    backgroundImage: `url('${desktopImageUrl}')`,
+                  }}
+                />
+              </div>
             );
           })}
 
@@ -135,14 +148,14 @@ export default function HeroBanner({ heroSlides, isLoading = false }: HeroBanner
             </AnimatedSection>
 
             <AnimatedSection delay={0.4} key={`buttons-${currentImageIndex}`}>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <div className="flex flex-row flex-nowrap gap-3 justify-center items-center px-2 overflow-x-auto">
                 {heroSlides[currentImageIndex].primaryButtonText && (
                   <Link
                     href={heroSlides[currentImageIndex].primaryButtonLink || "#"}
                   >
                     <Button
                       size="lg"
-                      className="w-full md:w-auto bg-primary text-white font-semibold px-8 py-3 text-lg font-montserrat"
+                      className="bg-primary text-white font-semibold px-4 sm:px-8 py-2.5 sm:py-3 text-sm sm:text-lg font-montserrat whitespace-nowrap"
                     >
                       {heroSlides[currentImageIndex].primaryButtonText}
                     </Button>
@@ -156,7 +169,7 @@ export default function HeroBanner({ heroSlides, isLoading = false }: HeroBanner
                     <Button
                       size="lg"
                       variant="outline"
-                      className="w-full md:w-auto border-2 border-white text-white hover:bg-white hover:text-black font-semibold px-8 py-3 text-lg font-montserrat bg-transparent"
+                      className="border-2 border-white text-white hover:bg-white hover:text-black font-semibold px-4 sm:px-8 py-2.5 sm:py-3 text-sm sm:text-lg font-montserrat bg-transparent whitespace-nowrap"
                     >
                       {heroSlides[currentImageIndex].secondaryButtonText}
                     </Button>
@@ -170,7 +183,7 @@ export default function HeroBanner({ heroSlides, isLoading = false }: HeroBanner
                     <Button
                       size="lg"
                       variant="outline"
-                      className="w-full md:w-auto border-2 border-white text-white hover:bg-white hover:text-black font-semibold px-8 py-3 text-lg font-montserrat bg-transparent"
+                      className="border-2 border-white text-white hover:bg-white hover:text-black font-semibold px-4 sm:px-8 py-2.5 sm:py-3 text-sm sm:text-lg font-montserrat bg-transparent whitespace-nowrap"
                     >
                       {heroSlides[currentImageIndex].tertiaryButtonText}
                     </Button>

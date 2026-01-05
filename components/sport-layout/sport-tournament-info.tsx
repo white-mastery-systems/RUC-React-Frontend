@@ -109,12 +109,12 @@ export default function SportTournamentInfo({
                   </p>
                 )}
                 {(section.primaryButtonText || section.secondaryButtonText) && (
-                  <div className="flex flex-col sm:flex-row gap-3 md:gap-4 mt-4 md:mt-6">
+                  <div className="flex flex-wrap gap-3 md:gap-4 mt-4 md:mt-6">
                     {section.primaryButtonText && section.primaryButtonLink && (
                       <Link href={section.primaryButtonLink}>
                         <Button
                           variant="default"
-                          className="font-montserrat font-bold px-6 md:px-8 py-2 md:py-3 text-sm md:text-base lg:text-lg shadow-lg transition-all duration-200">
+                          className="font-montserrat font-bold px-4 sm:px-6 md:px-8 py-2 md:py-3 text-sm md:text-base lg:text-lg shadow-lg transition-all duration-200 whitespace-nowrap">
                           {section.primaryButtonText}
                         </Button>
                       </Link>
@@ -123,7 +123,7 @@ export default function SportTournamentInfo({
                       <Link href={section.secondaryButtonLink}>
                         <Button
                           variant="white"
-                          className="font-montserrat font-bold px-6 md:px-8 py-2 md:py-3 text-sm md:text-base lg:text-lg shadow-lg transition-all duration-200">
+                          className="font-montserrat font-bold px-4 sm:px-6 md:px-8 py-2 md:py-3 text-sm md:text-base lg:text-lg shadow-lg transition-all duration-200 whitespace-nowrap">
                           {section.secondaryButtonText}
                         </Button>
                       </Link>

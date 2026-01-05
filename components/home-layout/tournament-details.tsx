@@ -109,18 +109,16 @@ export default function TournamentDetails({ posterCards = [] }: TournamentDetail
                   <p className="text-white/90 text-sm md:text-base lg:text-lg font-montserrat max-w-lg leading-relaxed">
                     {card.description || "Join us for an exciting tournament experience!"}
                   </p>
-                  <div className="flex flex-col sm:flex-row gap-3 md:gap-4 mt-4 md:mt-6">
-                    <Button className="bg-primary hover:bg-primary text-white font-montserrat font-bold px-6 md:px-8 py-2 md:py-3 text-base transition-all duration-200">
+                  <div className="flex flex-wrap gap-3 md:gap-4 mt-4 md:mt-6">
+                    <Button className="bg-primary hover:bg-primary text-white font-montserrat font-bold px-6 md:px-8 py-2 md:py-3 text-base transition-all duration-200 whitespace-nowrap">
                       Register Now
                     </Button>
-                    <div className="flex gap-5">
-                      <Button
-                        variant="white"
-                        className="w-full font-montserrat font-bold px-6 md:px-8 py-2 md:py-3 text-base shadow-lg transition-all duration-200"
-                      >
-                        Details
-                      </Button>
-                    </div>
+                    <Button
+                      variant="white"
+                      className="font-montserrat font-bold px-6 md:px-8 py-2 md:py-3 text-base shadow-lg transition-all duration-200 whitespace-nowrap"
+                    >
+                      Details
+                    </Button>
                   </div>
                 </div>
               </div>
@@ -132,7 +130,7 @@ export default function TournamentDetails({ posterCards = [] }: TournamentDetail
               No tournaments available at the moment
             </p>
           </div>
-        )}
+          )}
       </div>
     </section>
   )

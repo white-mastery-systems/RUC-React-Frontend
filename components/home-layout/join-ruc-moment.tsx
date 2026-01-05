@@ -14,9 +14,9 @@ export default function JoinRucMovement({ joinRucData }: JoinRucMovementProps) {
   if (!joinRucData) return null;
 
   return (
-    <section className="md:px-[2.4%] px-[3.4%] bg-white">
+    <section className={`${joinRucData?.cards.length ? "md:px-[2.4%] px-[3.4%]" : "px-0"} bg-white  w-full`}>   
       <div
-        className="relative bg-cover bg-center bg-no-repeat rounded-xl overflow-hidden"
+        className={`relative bg-cover bg-center bg-no-repeat ${joinRucData?.cards.length ? "rounded-xl" : ""} overflow-hidden`}
         style={{
           backgroundImage: `url(${joinRucData?.backgroundImage})`,
         }}>
@@ -58,6 +58,7 @@ export default function JoinRucMovement({ joinRucData }: JoinRucMovementProps) {
                         </p>
                       </div>
 
+                      {item.buttonLabel && item.buttonLink && (
                       <Link href={item.buttonLink}>
                         <Button
                           variant="link"
@@ -67,6 +68,7 @@ export default function JoinRucMovement({ joinRucData }: JoinRucMovementProps) {
                           <ArrowUpRight className="w-4 h-4 hover:ml-2" />
                         </Button>
                       </Link>
+                      )}
                     </div>
                   </div>
                 </AnimatedSection>

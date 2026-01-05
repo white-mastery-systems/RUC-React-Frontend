@@ -428,7 +428,7 @@ export function MegaMenuHeader() {
 
       {/* Mobile Menu */}
       {isMobileMenuOpen && (
-        <div className="lg:hidden bg-primary border-t border-slate-700 h-[100vh]">
+        <div className="lg:hidden bg-[radial-gradient(ellipse_at_center,_#1E4399_0%,_#101131_100%)] border-t border-slate-700 h-[100vh]">
           <div className="container mx-auto px-4 py-4">
             {/* Main Navigation */}
             <div className="space-y-2 mb-6">
@@ -467,7 +467,7 @@ export function MegaMenuHeader() {
                   {/* Mobile Mega Menu */}
                   {activeMobileSection === item.name &&
                     megaMenuData[item.name] && (
-                      <div className="pl-4 mt-2 space-y-4">
+                      <div className="pl-4 mt-3 space-y-4">
                         {megaMenuData[item.name].columns.map(
                           (column, index) => (
                             <div key={index}>
@@ -481,7 +481,7 @@ export function MegaMenuHeader() {
                                   <li key={subIndex}>
                                     <Link
                                       href={subItem.url}
-                                      className="block py-1 text-sm hover:text-blue-300 transition-colors">
+                                      className="block py-4 text-sm hover:text-blue-300 transition-colors">
                                       {subItem.name}
                                     </Link>
                                   </li>
@@ -513,7 +513,7 @@ export function MegaMenuHeader() {
                             <li key={sport._id}>
                               <Link
                                 href={`/sports/${sport._id}`}
-                                className="block py-1 text-sm hover:text-blue-300 transition-colors">
+                                className="block py-2 text-sm hover:text-blue-300 transition-colors">
                                 {sport.name}
                               </Link>
                             </li>
