@@ -10,6 +10,8 @@ import EventVideos from "@/components/event-layout/event-videos";
 import EventGallery from "@/components/event-layout/event-gallery";
 import EventSponsors from "@/components/event-layout/event-sponsors";
 import EventCTABand from "@/components/event-layout/event-cta";
+import EventVenue from "@/components/event-layout/event-venue";
+import EventSchedule from "@/components/event-layout/event-schedule";
 import {
   getEventLayout,
   getAllActiveSections,
@@ -244,6 +246,25 @@ export default function EventsPage({ params }: PageProps) {
           />
         );
 
+        // case "event_schedule":
+        // return (
+        //   <EventSchedule
+        //     key={`schedule-${index}`}
+        //     schedule={section.data}
+        //   />
+        // );
+
+        // case "event_venue":
+        // return (  
+        //   <EventVenue
+        //     key={`venue-${index}`}
+        //     venueName={section.data.venueName}
+        //     address={section.data.address}
+        //     email={section.data.email}
+        //     mapEmbedUrl={section.data.mapEmbedUrl}
+        //   />
+        // );
+
       default:
         return null;
     }
@@ -288,6 +309,10 @@ export default function EventsPage({ params }: PageProps) {
           </p>
         </div>
       )}
+
+<EventVenue />
+
+<EventSchedule />
 
       <Footer />
     </>

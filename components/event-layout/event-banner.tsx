@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-// import { getMediaUrl } from "@/utils/event-api";
 import AnimatedSection from "@/app/components/AnimatedSection/page";
 
 interface HeroSlide {
@@ -55,6 +54,13 @@ export default function EventBanner({
   }
 
   const currentSlideData = slides[currentSlide];
+
+  // Count buttons to determine layout
+  const buttonCount = [
+    currentSlideData.primaryButtonText,
+    currentSlideData.secondaryButtonText,
+    currentSlideData.tertiaryButtonText
+  ].filter(Boolean).length;
 
   return (
     <section className="relative w-full h-[90vh] flex items-center justify-center overflow-hidden">
@@ -122,12 +128,13 @@ export default function EventBanner({
               currentSlideData.secondaryButtonText ||
               currentSlideData.tertiaryButtonText) && (
                 <AnimatedSection delay={0.4}>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              {/* Desktop: All buttons on one row with flex-wrap */}
+              <div className="hidden sm:flex flex-wrap gap-3 md:gap-4 justify-center px-2">
                 {currentSlideData.primaryButtonText && (
                   <Link href={currentSlideData.primaryButtonLink || "#"}>
                     <Button
                       size="lg"
-                      className="w-full md:w-auto bg-primary text-white font-semibold px-8 py-3 text-lg font-montserrat hover:bg-primary/90">
+                      className="bg-primary text-white font-semibold px-4 sm:px-8 py-2.5 sm:py-3 text-sm sm:text-lg font-montserrat hover:bg-primary/90 whitespace-nowrap">
                       {currentSlideData.primaryButtonText}
                     </Button>
                   </Link>
@@ -138,7 +145,7 @@ export default function EventBanner({
                     <Button
                       size="lg"
                       variant="outline"
-                      className="w-full md:w-auto border-2 border-white text-white hover:bg-white hover:text-black font-semibold px-8 py-3 text-lg font-montserrat bg-transparent">
+                      className="border-2 border-white text-white hover:bg-white hover:text-black font-semibold px-4 sm:px-8 py-2.5 sm:py-3 text-sm sm:text-lg font-montserrat bg-transparent whitespace-nowrap">
                       {currentSlideData.secondaryButtonText}
                     </Button>
                   </Link>
@@ -149,10 +156,90 @@ export default function EventBanner({
                     <Button
                       size="lg"
                       variant="outline"
-                      className="w-full md:w-auto border-2 border-white text-white hover:bg-white hover:text-black font-semibold px-8 py-3 text-lg font-montserrat bg-transparent">
+                      className="border-2 border-white text-white hover:bg-white hover:text-black font-semibold px-4 sm:px-8 py-2.5 sm:py-3 text-sm sm:text-lg font-montserrat bg-transparent whitespace-nowrap">
                       {currentSlideData.tertiaryButtonText}
                     </Button>
                   </Link>
+                )}
+              </div>
+
+              {/* Mobile: Smart Layout */}
+              {/* If 3 buttons: First button centered, then 2 buttons on next row */}
+              {/* If 1-2 buttons: Normal row layout */}
+              <div className="sm:hidden flex flex-col gap-3 items-center px-4">
+                {buttonCount === 3 ? (
+                  <>
+                    {/* First button centered */}
+                    {currentSlideData.primaryButtonText && (
+                      <Link href={currentSlideData.primaryButtonLink || "#"}>
+                        <Button
+                          size="lg"
+                          className="bg-primary text-white font-semibold px-6 py-2.5 text-sm font-montserrat hover:bg-primary/90 whitespace-nowrap">
+                          {currentSlideData.primaryButtonText}
+                        </Button>
+                      </Link>
+                    )}
+                    
+                    {/* Next two buttons on one row */}
+                    <div className="flex gap-3 justify-center">
+                      {currentSlideData.secondaryButtonText && (
+                        <Link href={currentSlideData.secondaryButtonLink || "#"}>
+                          <Button
+                            size="lg"
+                            variant="outline"
+                            className="border-2 border-white text-white hover:bg-white hover:text-black font-semibold px-6 py-2.5 text-sm font-montserrat bg-transparent whitespace-nowrap">
+                            {currentSlideData.secondaryButtonText}
+                          </Button>
+                        </Link>
+                      )}
+
+                      {currentSlideData.tertiaryButtonText && (
+                        <Link href={currentSlideData.tertiaryButtonLink || "#"}>
+                          <Button
+                            size="lg"
+                            variant="outline"
+                            className="border-2 border-white text-white hover:bg-white hover:text-black font-semibold px-6 py-2.5 text-sm font-montserrat bg-transparent whitespace-nowrap">
+                            {currentSlideData.tertiaryButtonText}
+                          </Button>
+                        </Link>
+                      )}
+                    </div>
+                  </>
+                ) : (
+                  // 1-2 buttons: Normal row layout with wrap
+                  <div className="flex flex-wrap gap-3 justify-center">
+                    {currentSlideData.primaryButtonText && (
+                      <Link href={currentSlideData.primaryButtonLink || "#"}>
+                        <Button
+                          size="lg"
+                          className="bg-primary text-white font-semibold px-6 py-2.5 text-sm font-montserrat hover:bg-primary/90 whitespace-nowrap">
+                          {currentSlideData.primaryButtonText}
+                        </Button>
+                      </Link>
+                    )}
+
+                    {currentSlideData.secondaryButtonText && (
+                      <Link href={currentSlideData.secondaryButtonLink || "#"}>
+                        <Button
+                          size="lg"
+                          variant="outline"
+                          className="border-2 border-white text-white hover:bg-white hover:text-black font-semibold px-6 py-2.5 text-sm font-montserrat bg-transparent whitespace-nowrap">
+                          {currentSlideData.secondaryButtonText}
+                        </Button>
+                      </Link>
+                    )}
+
+                    {currentSlideData.tertiaryButtonText && (
+                      <Link href={currentSlideData.tertiaryButtonLink || "#"}>
+                        <Button
+                          size="lg"
+                          variant="outline"
+                          className="border-2 border-white text-white hover:bg-white hover:text-black font-semibold px-6 py-2.5 text-sm font-montserrat bg-transparent whitespace-nowrap">
+                          {currentSlideData.tertiaryButtonText}
+                        </Button>
+                      </Link>
+                    )}
+                  </div>
                 )}
               </div>
             </AnimatedSection>
