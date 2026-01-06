@@ -75,13 +75,14 @@ html {
   scroll-behavior: smooth;
 }
   body {
-    @apply bg-[color:var(--background)] text-[color:var(--foreground)];
+    /* @apply bg-[color:var(--background)] text-[color:var(--foreground)]; */
+    background-color: #fff;
   }
 }
 
 *::-webkit-scrollbar {
     width: 4px;
-}
+} 
 
 *::-webkit-scrollbar-thumb {
     background-color: #757575;

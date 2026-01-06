@@ -32,6 +32,7 @@ export interface LayoutSection {
   photos?: any[];
   videos?: any[];
   ctaBand?: any;
+  counterDetails?: any;
   rank: number;
   isActive: boolean;
   _id: string;
@@ -457,7 +458,8 @@ export async function getTournamentDetails(tournamentId: string): Promise<Tourna
     );
 
     if (!response.ok) {
-      throw new Error(`Failed to fetch tournament details: ${response.statusText}`);
+      console.warn(`Failed to fetch tournament details: ${response.status} ${response.statusText}`);
+      return null;
     }
 
     const data = await response.json();
@@ -470,9 +472,15 @@ export async function getTournamentDetails(tournamentId: string): Promise<Tourna
 
 /**
  * Get tournament players by tournament ID
+ * Returns null instead of throwing errors to allow graceful degradation
  */
 export async function getTournamentPlayers(tournamentId: string): Promise<FormatWithPlayers[] | null> {
   try {
+    if (!tournamentId) {
+      console.warn('getTournamentPlayers called without tournamentId');
+      return null;
+    }
+
     const response = await fetch(
       `${API_BASE_URL}/web/tournament/players/${tournamentId}`,
       {
@@ -485,13 +493,26 @@ export async function getTournamentPlayers(tournamentId: string): Promise<Format
     );
 
     if (!response.ok) {
-      throw new Error(`Failed to fetch tournament players: ${response.statusText}`);
+      // Log warning instead of throwing error to allow page to continue loading
+      console.warn(
+        `Failed to fetch tournament players: ${response.status} ${response.statusText}. Players section will be empty.`
+      );
+      return null;
     }
 
     const data = await response.json();
-    return data.data || null;
+    
+    // Check if data exists and is valid
+    if (!data || !data.data || !Array.isArray(data.data)) {
+      console.warn('Tournament players API returned invalid data format');
+      return null;
+    }
+
+    return data.data;
   } catch (error) {
+    // Catch network errors or other exceptions
     console.error('Error fetching tournament players:', error);
+    // Return null to allow page to continue loading without players
     return null;
   }
 }
@@ -513,7 +534,8 @@ export async function getSportVideos(sportId: string): Promise<SportVideo[]> {
     );
 
     if (!response.ok) {
-      throw new Error(`Failed to fetch sport videos: ${response.statusText}`);
+      console.warn(`Failed to fetch sport videos: ${response.status} ${response.statusText}`);
+      return [];
     }
 
     const data = await response.json();
@@ -541,7 +563,8 @@ export async function getSportGallery(sportId: string): Promise<SportImage[]> {
     );
 
     if (!response.ok) {
-      throw new Error(`Failed to fetch sport gallery: ${response.statusText}`);
+      console.warn(`Failed to fetch sport gallery: ${response.status} ${response.statusText}`);
+      return [];
     }
 
     const data = await response.json();
@@ -569,7 +592,8 @@ export async function getSportSponsors(sportId: string): Promise<Sponsor[]> {
     );
 
     if (!response.ok) {
-      throw new Error(`Failed to fetch sport sponsors: ${response.statusText}`);
+      console.warn(`Failed to fetch sport sponsors: ${response.status} ${response.statusText}`);
+      return [];
     }
 
     const data = await response.json();

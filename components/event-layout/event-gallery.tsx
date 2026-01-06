@@ -1,17 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import AnimatedSection from "@/app/components/AnimatedSection/page";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  type CarouselApi,
-} from "@/components/ui/carousel";
-import { ArrowLeft, ArrowRight } from "lucide-react";
 
 interface GalleryPhoto {
   title: string;
@@ -30,38 +23,120 @@ export default function EventGallery({
   photos,
   sectionTitle = "Photo Gallery",
 }: EventGalleryProps) {
-  const [carouselApi, setCarouselApi] = React.useState<CarouselApi | null>(null);
-  const [canScrollPrev, setCanScrollPrev] = React.useState(false);
-  const [canScrollNext, setCanScrollNext] = React.useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [zoom, setZoom] = useState(1);
+  const [hoveredPhotoCard, setHoveredPhotoCard] = useState<number | null>(null);
+  const photoScrollContainerRef = useRef<HTMLDivElement>(null);
+  const [photoTouchStart, setPhotoTouchStart] = useState<number | null>(null);
+  const [photoTouchEnd, setPhotoTouchEnd] = useState<number | null>(null);
+  const [photoIsDragging, setPhotoIsDragging] = useState(false);
+  const [isPhotoScrollableLeft, setIsPhotoScrollableLeft] = useState(false);
+  const [isPhotoScrollableRight, setIsPhotoScrollableRight] = useState(true);
 
   // Helper function to get full URL for media files
   const getMediaUrl = (mediaPath: string) => {
     if (!mediaPath) return "";
     const baseUrl = process.env.NEXT_PUBLIC_IMAGE_BASE_URL || "";
     if (mediaPath.startsWith("http")) return mediaPath;
-    return `${baseUrl}${mediaPath}`;
+    const normalizedPath = mediaPath.startsWith("/") ? mediaPath : `/${mediaPath}`;
+    return `${baseUrl}${normalizedPath}`;
   };
 
-  React.useEffect(() => {
-    if (!carouselApi) return;
+  const checkPhotoScrollButtons = () => {
+    if (!photoScrollContainerRef.current) return;
 
-    const updateScrollState = () => {
-      setCanScrollPrev(carouselApi.canScrollPrev());
-      setCanScrollNext(carouselApi.canScrollNext());
-    };
+    const { scrollLeft, scrollWidth, clientWidth } =
+      photoScrollContainerRef.current;
 
-    updateScrollState();
-    carouselApi.on("select", updateScrollState);
-    carouselApi.on("reInit", updateScrollState);
+    setIsPhotoScrollableLeft(scrollLeft > 0);
+    setIsPhotoScrollableRight(scrollLeft + clientWidth < scrollWidth - 1);
+  };
 
-    return () => {
-      carouselApi.off("select", updateScrollState);
-      carouselApi.off("reInit", updateScrollState);
-    };
-  }, [carouselApi]);
+  useEffect(() => {
+    const container = photoScrollContainerRef.current;
+    if (!container) return;
+
+    checkPhotoScrollButtons();
+    container.addEventListener("scroll", checkPhotoScrollButtons);
+
+    return () =>
+      container.removeEventListener("scroll", checkPhotoScrollButtons);
+  }, []);
+
+  const getPhotoScrollAmount = () => {
+    if (photoScrollContainerRef.current) {
+      const containerWidth = photoScrollContainerRef.current.clientWidth;
+      if (window.innerWidth >= 1024) {
+        return containerWidth / 3;
+      } else if (window.innerWidth >= 768) {
+        return containerWidth / 2;
+      } else {
+        return containerWidth / 1.2;
+      }
+    }
+    return 300;
+  };
+
+  const scrollPhotoLeft = () => {
+    if (photoScrollContainerRef.current) {
+      const scrollAmount = getPhotoScrollAmount();
+      photoScrollContainerRef.current.scrollBy({
+        left: -scrollAmount,
+        behavior: "smooth",
+      });
+      setTimeout(checkPhotoScrollButtons, 300);
+    }
+  };
+
+  const scrollPhotoRight = () => {
+    if (photoScrollContainerRef.current) {
+      const scrollAmount = getPhotoScrollAmount();
+      photoScrollContainerRef.current.scrollBy({
+        left: scrollAmount,
+        behavior: "smooth",
+      });
+      setTimeout(checkPhotoScrollButtons, 300);
+    }
+  };
+
+  const handlePhotoTouchStart = (e: React.TouchEvent) => {
+    setPhotoIsDragging(true);
+    setPhotoTouchEnd(null);
+    setPhotoTouchStart(e.targetTouches[0].clientX);
+  };
+
+  const handlePhotoTouchMove = (e: React.TouchEvent) => {
+    if (!photoIsDragging) return;
+    setPhotoTouchEnd(e.targetTouches[0].clientX);
+  };
+
+  const handlePhotoTouchEnd = () => {
+    if (!photoTouchStart || !photoTouchEnd || !photoIsDragging) {
+      setPhotoIsDragging(false);
+      return;
+    }
+
+    const distance = photoTouchStart - photoTouchEnd;
+    const isLeftSwipe = distance > 30;
+    const isRightSwipe = distance < -30;
+
+    if (isLeftSwipe) {
+      scrollPhotoRight();
+    } else if (isRightSwipe) {
+      scrollPhotoLeft();
+    }
+
+    setPhotoIsDragging(false);
+    setPhotoTouchStart(null);
+    setPhotoTouchEnd(null);
+  };
+
+  const handlePhotoTouchCancel = () => {
+    setPhotoIsDragging(false);
+    setPhotoTouchStart(null);
+    setPhotoTouchEnd(null);
+  };
 
   const openLightbox = (index: number) => {
     setLightboxOpen(true);
@@ -91,81 +166,150 @@ export default function EventGallery({
 
   return (
     <>
-      <section id="gallery" className="w-full pb-12 md:pb-16 lg:pb-28 bg-white">
-        <div className="container px-4 md:px-6 lg:px-8">
+      <section id="gallery" className="py-12 md:py-16 lg:py-20 xl:py-20 bg-white">
+        <div className="mx-auto">
           <AnimatedSection>
-            <div className="flex md:flex-row items-start md:items-center justify-between mb-6 md:mb-8 gap-4">
-              <h2 className="font-anton tracking-tight text-black text-3xl sm:text-4xl md:text-5xl lg:text-6xl">
+            <div className="flex justify-between items-start mb-10 md:mx-[2.4%] mx-[3.4%]">
+              <h2 className="font-anton text-3xl text-black sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl uppercase">
                 {sectionTitle}
               </h2>
-              <div className="flex items-center gap-3 md:gap-4">
-                <div className="flex items-center gap-4">
+
+              {(isPhotoScrollableLeft || isPhotoScrollableRight) && (
+                <div className="flex gap-3">
                   <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => carouselApi?.scrollPrev()}
-                    disabled={!canScrollPrev}
-                    className="h-8 w-8 rounded-full border border-border/30 text-black 
-                    hover:bg-primary hover:text-primary-foreground disabled:opacity-50 disabled:cursor-not-allowed">
-                    <ArrowLeft className="h-4 w-4" />
-                    <span className="sr-only">Previous slide</span>
+                    onClick={scrollPhotoLeft}
+                    disabled={!isPhotoScrollableLeft}
+                    className={`bg-primary rounded-full p-3 transition-all duration-200 hover:scale-110 shadow-sm ${
+                      !isPhotoScrollableLeft
+                        ? "opacity-50 cursor-not-allowed"
+                        : ""
+                    }`}
+                    aria-label="Previous photos">
+                    <ChevronLeft className="w-5 h-5 text-white" />
                   </Button>
                   <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => carouselApi?.scrollNext()}
-                    disabled={!canScrollNext}
-                    className="h-8 w-8 rounded-full border border-border/30 text-black hover:bg-primary hover:text-primary-foreground disabled:opacity-50 disabled:cursor-not-allowed">
-                    <ArrowRight className="h-4 w-4" />
-                    <span className="sr-only">Next slide</span>
+                    onClick={scrollPhotoRight}
+                    disabled={!isPhotoScrollableRight}
+                    className={`bg-primary rounded-full p-3 transition-all duration-200 hover:scale-110 shadow-sm ${
+                      !isPhotoScrollableRight
+                        ? "opacity-50 cursor-not-allowed"
+                        : ""
+                    }`}
+                    aria-label="Next photos">
+                    <ChevronRight className="w-5 h-5 text-white" />
                   </Button>
                 </div>
-              </div>
+              )}
             </div>
           </AnimatedSection>
 
           <AnimatedSection delay={0.2}>
-            <Carousel
-              opts={{
-                align: "start",
-              }}
-              setApi={setCarouselApi}
-              className="w-full">
-              <CarouselContent className="-ml-2 md:-ml-4">
-                {photos.map((photo, index) => {
-                  const imageUrl = getMediaUrl(photo.imageUrl);
+            <div className="relative overflow-hidden mx-0 w-100">
+              <div
+                ref={photoScrollContainerRef}
+                className="flex gap-6 overflow-x-auto scrollbar-hide pb-4 scroll-smooth select-none px-[2.4%]"
+                style={{
+                  scrollbarWidth: "none",
+                  msOverflowStyle: "none",
+                  scrollSnapType: "x mandatory",
+                  WebkitOverflowScrolling: "touch",
+                }}
+                onTouchStart={handlePhotoTouchStart}
+                onTouchMove={handlePhotoTouchMove}
+                onTouchEnd={handlePhotoTouchEnd}
+                onTouchCancel={handlePhotoTouchCancel}
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  setPhotoIsDragging(true);
+                  setPhotoTouchStart(e.clientX);
+                }}
+                onMouseMove={(e) => {
+                  if (!photoIsDragging) return;
+                  e.preventDefault();
+                  setPhotoTouchEnd(e.clientX);
+                }}
+                onMouseUp={() => {
+                  if (
+                    !photoTouchStart ||
+                    !photoTouchEnd ||
+                    !photoIsDragging
+                  ) {
+                    setPhotoIsDragging(false);
+                    return;
+                  }
+                  const distance = photoTouchStart - photoTouchEnd;
+                  const isLeftSwipe = distance > 50;
+                  const isRightSwipe = distance < -50;
 
+                  if (isLeftSwipe) {
+                    scrollPhotoRight();
+                  } else if (isRightSwipe) {
+                    scrollPhotoLeft();
+                  }
+
+                  setPhotoIsDragging(false);
+                  setPhotoTouchStart(null);
+                  setPhotoTouchEnd(null);
+                }}
+                onMouseLeave={() => {
+                  setPhotoIsDragging(false);
+                  setPhotoTouchStart(null);
+                  setPhotoTouchEnd(null);
+                }}>
+                {photos.map((photo, index) => {
+                  const fullImageUrl = getMediaUrl(photo.imageUrl);
+                  
                   return (
-                    <CarouselItem
+                    <div
                       key={photo._id}
-                      className={`basis-[80%] sm:basis-1/2 lg:basis-1/3 ${
-                        index === photos.length - 1
-                          ? "pr-2 md:pr-4 pl-2 md:pl-4"
-                          : "pl-2 md:pl-4"
-                      } flex transition-all duration-300`}>
-                      <Card className="group bg-white border border-border/30 rounded-xl md:rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden w-full">
-                        <div className="relative overflow-hidden cursor-pointer w-full aspect-video">
-                          {imageUrl ? (
+                      className="flex-shrink-0 w-[80vw] sm:w-[300px] md:w-[350px] lg:w-[380px] xl:w-[calc(33.333%-16px)] 2xl:w-[calc(33.333%-16px)] scroll-snap-align-start">
+                      <div
+                        className="relative group cursor-pointer transition-all duration-500 
+                        h-[220px] sm:h-[250px] md:h-[280px]"
+                        onClick={() => openLightbox(index)}
+                        onMouseEnter={() => setHoveredPhotoCard(index)}
+                        onMouseLeave={() => setHoveredPhotoCard(null)}
+                        onTouchStart={(e) => e.stopPropagation()}>
+                        <div className="relative w-full h-full rounded-xl overflow-hidden bg-gradient-to-br from-gray-100 to-gray-200">
+                          {fullImageUrl ? (
                             <Image
-                              src={imageUrl}
+                              src={fullImageUrl}
                               alt={photo.title}
                               fill
-                              onClick={() => openLightbox(index)}
-                              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                              className="object-cover w-full h-full transition-transform duration-300 group-hover:scale-105"
+                              sizes="(max-width: 640px) 80vw, (max-width: 768px) 300px, (max-width: 1024px) 350px, 380px"
+                              className="object-cover transition-transform duration-700 group-hover:scale-110"
+                              onError={(e) => {
+                                console.error("Image error:", e);
+                                console.error("Image URL:", fullImageUrl);
+                              }}
                             />
                           ) : (
-                            <div className="w-full h-full flex items-center justify-center bg-gray-200">
-                              <p className="text-gray-500 text-sm">Image not available</p>
+                            <div className="w-full h-full flex items-center justify-center">
+                              <p className="text-gray-500">No image</p>
                             </div>
                           )}
+
+                          {/* Hover overlay */}
+                          <div 
+                            className={`absolute inset-0 bg-black/20 transition-opacity duration-300 ${
+                              hoveredPhotoCard === index ? "opacity-100" : "opacity-0"
+                            }`}
+                          />
                         </div>
-                      </Card>
-                    </CarouselItem>
+                      </div>
+
+                      {photo.title && (
+                        <div className="px-2 mt-3">
+                          <h3 className="text-black text-lg font-semibold tracking-wide">
+                            {photo.title}
+                          </h3>
+                        </div>
+                      )}
+                    </div>
                   );
                 })}
-              </CarouselContent>
-            </Carousel>
+              </div>
+            </div>
           </AnimatedSection>
         </div>
       </section>
@@ -176,14 +320,14 @@ export default function EventGallery({
           {/* Close Button */}
           <button
             onClick={closeLightbox}
-            className="absolute top-4 right-4 text-white text-2xl hover:text-gray-300 z-10">
+            className="absolute top-4 right-4 text-white text-2xl hover:text-gray-300 z-50">
             ✕
           </button>
 
           {/* Prev Button */}
           <button
             onClick={prevImage}
-            className="absolute left-4 text-white text-3xl hover:text-gray-300 select-none z-10">
+            className="absolute left-4 text-white text-3xl hover:text-gray-300 select-none z-50">
             ‹
           </button>
 
@@ -200,25 +344,25 @@ export default function EventGallery({
           {/* Next Button */}
           <button
             onClick={nextImage}
-            className="absolute right-4 text-white text-3xl hover:text-gray-300 select-none z-10">
+            className="absolute right-4 text-white text-3xl hover:text-gray-300 select-none z-50">
             ›
           </button>
 
           {/* Controls */}
-          <div className="absolute bottom-6 flex gap-6 text-white z-10">
+          <div className="absolute bottom-6 flex flex-wrap gap-3 justify-center text-white z-50 px-4">
             <button
               onClick={() => setZoom((z) => Math.min(z + 0.2, 3))}
-              className="bg-white/20 px-3 py-1 rounded hover:bg-white/30">
+              className="bg-white/20 px-4 py-2 rounded hover:bg-white/30 whitespace-nowrap">
               Zoom +
             </button>
             <button
               onClick={() => setZoom((z) => Math.max(z - 0.2, 1))}
-              className="bg-white/20 px-3 py-1 rounded hover:bg-white/30">
+              className="bg-white/20 px-4 py-2 rounded hover:bg-white/30 whitespace-nowrap">
               Zoom –
             </button>
             <button
               onClick={handleShare}
-              className="bg-white/20 px-3 py-1 rounded hover:bg-white/30">
+              className="bg-white/20 px-4 py-2 rounded hover:bg-white/30 whitespace-nowrap">
               Share
             </button>
           </div>

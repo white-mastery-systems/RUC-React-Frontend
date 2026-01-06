@@ -147,14 +147,14 @@ export default function SportHero({
           currentSlideData.secondaryButtonText ||
           currentSlideData.tertiaryButtonText) && (
           <AnimatedSection delay={0.6}>
-            <div className="flex flex-col sm:flex-row justify-center items-center gap-4 sm:gap-4 mb-4">
+            <div className="flex flex-wrap justify-center items-center gap-3 md:gap-4 mb-4 px-2">
               {currentSlideData.primaryButtonText &&
                 currentSlideData.primaryButtonLink && (
                   <Link href={currentSlideData.primaryButtonLink}>
                     <Button
                       variant="default"
-                      className="font-montserrat font-bold px-6 md:px-8 py-2 md:py-3 text-sm md:text-base 
-                      lg:text-lg shadow-lg transition-all duration-200">
+                      className="font-montserrat font-bold px-4 sm:px-6 md:px-8 py-2.5 sm:py-2 md:py-3 text-sm md:text-base 
+                      lg:text-lg shadow-lg transition-all duration-200 whitespace-nowrap">
                       {currentSlideData.primaryButtonText}
                     </Button>
                   </Link>
@@ -165,8 +165,8 @@ export default function SportHero({
                   <Link href={currentSlideData.secondaryButtonLink}>
                     <Button
                       variant="white"
-                      className="font-montserrat font-bold px-6 md:px-8 py-2 md:py-3 text-sm md:text-base 
-                      lg:text-lg shadow-lg transition-all duration-200">
+                      className="font-montserrat font-bold px-4 sm:px-6 md:px-8 py-2.5 sm:py-2 md:py-3 text-sm md:text-base 
+                      lg:text-lg shadow-lg transition-all duration-200 whitespace-nowrap">
                       {currentSlideData.secondaryButtonText}
                     </Button>
                   </Link>
@@ -177,8 +177,8 @@ export default function SportHero({
                   <Link href={currentSlideData.tertiaryButtonLink}>
                     <Button
                       variant="outline"
-                      className="font-montserrat font-bold px-6 md:px-8 py-2 md:py-3 text-sm md:text-base 
-                      lg:text-lg shadow-lg transition-all duration-200 bg-white/10 backdrop-blur-sm text-white border-white hover:bg-white hover:text-black">
+                      className="font-montserrat font-bold px-4 sm:px-6 md:px-8 py-2.5 sm:py-2 md:py-3 text-sm md:text-base 
+                      lg:text-lg shadow-lg transition-all duration-200 bg-white/10 backdrop-blur-sm text-white border-white hover:bg-white hover:text-black whitespace-nowrap">
                       {currentSlideData.tertiaryButtonText}
                     </Button>
                   </Link>
@@ -191,7 +191,8 @@ export default function SportHero({
       {/* Slider Controls (only show if multiple slides) */}
       {isSlider && (
         <>
-          {/* Previous/Next Arrows */}
+          {/* Previous/Next Arrows - COMMENTED OUT */}
+          {/* 
           <button
             onClick={goToPrevious}
             className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 z-30 bg-white/20 hover:bg-white/40 backdrop-blur-sm rounded-full p-2 md:p-3 transition-all duration-200 group"
@@ -205,6 +206,7 @@ export default function SportHero({
             aria-label="Next slide">
             <ChevronRight className="w-6 h-6 md:w-8 md:h-8 text-white" />
           </button>
+          */}
 
           {/* Dot Indicators */}
           <div className="absolute bottom-6 md:bottom-8 left-1/2 -translate-x-1/2 z-30 flex gap-2 md:gap-3">
